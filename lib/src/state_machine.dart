@@ -86,8 +86,8 @@ class State extends Disposable {
 
   /// Stream of onEnter events from [_onEnterController]
   /// as a broadcast stream.
-  late Stream<StateChange> _onEnter =
-      _onEnterController.stream.asBroadcastStream();
+  late Stream<StateChange> _onEnter = _onEnterController.stream
+      .asBroadcastStream();
 
   /// Stream controller used internally to create
   /// the onLeave stream.
@@ -95,8 +95,8 @@ class State extends Disposable {
 
   /// Stream of onLeave events from [_onLeaveController]
   /// as a broadcast stream.
-  late Stream<StateChange> _onLeave =
-      _onLeaveController.stream.asBroadcastStream();
+  late Stream<StateChange> _onLeave = _onLeaveController.stream
+      .asBroadcastStream();
 
   State._(this.name, this._machine, {bool listenTo = true}) {
     manageStreamController(_onEnterController);
@@ -235,8 +235,8 @@ class StateMachine extends Disposable {
 
   /// Stream of state changes used internally to notify state
   /// and state transition listeners.
-  late Stream<StateChange> _stateChangeStream =
-      _stateChangeController.stream.asBroadcastStream();
+  late Stream<StateChange> _stateChangeStream = _stateChangeController.stream
+      .asBroadcastStream();
 
   /// List of states created by for this machine.
   List<State> _states = [];
@@ -260,7 +260,8 @@ class StateMachine extends Disposable {
   State newState(String name) {
     if (_started)
       throw IllegalStateMachineMutation(
-          'Cannot create new state ($name) once the machine has been started.');
+        'Cannot create new state ($name) once the machine has been started.',
+      );
     State state = State._(name, this);
     manageDisposable(state);
     _states.add(state);
@@ -276,7 +277,8 @@ class StateMachine extends Disposable {
   StateTransition newStateTransition(String name, List<State> from, State to) {
     if (_started)
       throw IllegalStateMachineMutation(
-          'Cannot create new state transition ($name) once the machine has been started.');
+        'Cannot create new state transition ($name) once the machine has been started.',
+      );
     StateTransition newTransition = StateTransition._(name, this, from, to);
     manageDisposable(newTransition);
     return newTransition;
@@ -415,8 +417,8 @@ class StateTransition extends Disposable {
   /// Stream of transition events from [_streamController] as
   /// a broadcast stream. Transition event occurs every time
   /// this transition executes successfully.
-  late Stream<StateChange> _stream =
-      _streamController.stream.asBroadcastStream();
+  late Stream<StateChange> _stream = _streamController.stream
+      .asBroadcastStream();
 
   /// Stream of transition events. A transition event occurs every time this
   /// transition executes successfully.
@@ -429,7 +431,8 @@ class StateTransition extends Disposable {
   StateTransition._(this.name, this._machine, this._from, this._to) {
     if (_to == State.any)
       throw ArgumentError(
-          'Cannot transition to the wildcard state "State.any"');
+        'Cannot transition to the wildcard state "State.any"',
+      );
     manageStreamController(_streamController);
   }
 
@@ -438,10 +441,19 @@ class StateTransition extends Disposable {
   ///
   /// [onData] will be called with the [State] that was transitioned from.
   @Deprecated('Listen to \'stream\' directly')
-  StreamSubscription listen(void onTransition(StateChange stateChange),
-      {Function? onError, void onDone()?, bool? cancelOnError}) {
-    final streamSubscription = listenToStream(_stream, onTransition,
-        onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+  StreamSubscription listen(
+    void onTransition(StateChange stateChange), {
+    Function? onError,
+    void onDone()?,
+    bool? cancelOnError,
+  }) {
+    final streamSubscription = listenToStream(
+      _stream,
+      onTransition,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    );
     return streamSubscription;
   }
 
