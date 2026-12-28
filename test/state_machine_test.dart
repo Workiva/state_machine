@@ -39,14 +39,18 @@ void main() {
       expect(() => machine.start(state), throwsStateError);
     });
 
-    test('should fire the onEnter event for the starting state when the machine starts', () async {
+    test(
+        'should fire the onEnter event for the starting state when the machine starts',
+        () async {
       var c = Completer();
       state.onEnter.listen(c.complete);
       machine.start(state);
       await c.future;
     });
 
-    test('should throw IllegalStateMachineMutation if a state is added after machine has been started', () {
+    test(
+        'should throw IllegalStateMachineMutation if a state is added after machine has been started',
+        () {
       var error;
       machine.start(state);
       try {
@@ -55,13 +59,13 @@ void main() {
         error = e;
       }
       expect(error, isNotNull);
-      expect(
-        error.toString().contains('Cannot create new state (state2)'),
-        isTrue,
-      );
+      expect(error.toString().contains('Cannot create new state (state2)'),
+          isTrue);
     });
 
-    test('should throw IllegalStateMachineMutation if a state transition is added after machine has been started', () {
+    test(
+        'should throw IllegalStateMachineMutation if a state transition is added after machine has been started',
+        () {
       var error;
       machine.start(state);
       try {
@@ -71,11 +75,10 @@ void main() {
       }
       expect(error, isNotNull);
       expect(
-        error.toString().contains(
-          'Cannot create new state transition (transition)',
-        ),
-        isTrue,
-      );
+          error
+              .toString()
+              .contains('Cannot create new state transition (transition)'),
+          isTrue);
     });
 
     test('.toString() should provide a helpful result', () {

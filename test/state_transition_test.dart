@@ -44,9 +44,8 @@ void main() {
       lock = machine.newStateTransition('lock', [isOpen, isClosed], isLocked);
       open = machine.newStateTransition('open', [isClosed, isLocked], isOpen);
       unlock = machine.newStateTransition('unlock', [isLocked], isClosed);
-      breakThrough = machine.newStateTransition('breakThrough', [
-        State.any,
-      ], isBroken);
+      breakThrough =
+          machine.newStateTransition('breakThrough', [State.any], isBroken);
 
       machine.start(isOpen);
     });
@@ -91,23 +90,21 @@ void main() {
       expect(breakThrough(), isTrue);
     });
 
-    test(
-      'should allow transitioning from any state via the wildcard state',
-      () async {
-        var c = Completer();
-        var fromStates = [];
-        breakThrough.stream.listen((StateChange stateChange) {
-          fromStates.add(stateChange.from);
-          if (fromStates.length >= 2) {
-            c.complete();
-          }
-        });
-        breakThrough();
-        breakThrough();
-        await c.future;
-        expect(fromStates, equals([isOpen, isBroken]));
-      },
-    );
+    test('should allow transitioning from any state via the wildcard state',
+        () async {
+      var c = Completer();
+      var fromStates = [];
+      breakThrough.stream.listen((StateChange stateChange) {
+        fromStates.add(stateChange.from);
+        if (fromStates.length >= 2) {
+          c.complete();
+        }
+      });
+      breakThrough();
+      breakThrough();
+      await c.future;
+      expect(fromStates, equals([isOpen, isBroken]));
+    });
 
     test('should throw an IllegalStateTransition if transition is illegal', () {
       lock();
@@ -135,32 +132,30 @@ void main() {
       expect(openStr, contains(isOpen.name));
     });
 
-    test(
-      '.toString() should provide a helpful result for the state change',
-      () async {
-        Completer closeC = Completer();
-        Completer openC = Completer();
+    test('.toString() should provide a helpful result for the state change',
+        () async {
+      Completer closeC = Completer();
+      Completer openC = Completer();
 
-        isOpen.onEnter.listen((stateChange) {
-          // state change from the transition to initial starting state
-          String s = stateChange.toString();
-          expect(s, contains('(none)'));
-          expect(s, contains(isOpen.name));
-          openC.complete();
-        });
+      isOpen.onEnter.listen((stateChange) {
+        // state change from the transition to initial starting state
+        String s = stateChange.toString();
+        expect(s, contains('(none)'));
+        expect(s, contains(isOpen.name));
+        openC.complete();
+      });
 
-        isClosed.onEnter.listen((stateChange) {
-          // manual state change, which should have a payload
-          String s = stateChange.toString();
-          expect(s, contains(isOpen.name));
-          expect(s, contains(isClosed.name));
-          expect(s, contains('payload: payload'));
-          closeC.complete();
-        });
+      isClosed.onEnter.listen((stateChange) {
+        // manual state change, which should have a payload
+        String s = stateChange.toString();
+        expect(s, contains(isOpen.name));
+        expect(s, contains(isClosed.name));
+        expect(s, contains('payload: payload'));
+        closeC.complete();
+      });
 
-        close('payload');
-        await Future.wait([closeC.future, openC.future]);
-      },
-    );
+      close('payload');
+      await Future.wait([closeC.future, openC.future]);
+    });
   });
 }
